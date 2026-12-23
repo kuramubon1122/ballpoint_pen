@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="ja" prefix="og: https://ogp.me/ns#">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<!-- OGP:START hash=16e4955295620c23 -->
+<title>万年筆を便利にしたかった　#shorts - YouTube</title>
+<meta name="description" content="昔、文字を書くには、ペンの先をインクにつけていました。 でも数文字書くたびに、つけ直すのは大変ですよね。 そこで人々は考えました。 ペ...">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="YouTube">
+<meta property="og:title" content="万年筆を便利にしたかった　#shorts">
+<meta property="og:description" content="昔、文字を書くには、ペンの先をインクにつけていました。 でも数文字書くたびに、つけ直すのは大変ですよね。 そこで人々は考えました。 ペ...">
+<meta property="og:image" content="https://i.ytimg.com/vi/tPmlrFm31Dc/oardefault.jpg?sqp=-oaymwEkCJUDENAFSFqQAgHyq4qpAxMIARUAAAAAJQAAyEI9AICiQ3gB&amp;rs=AOn4CLC2CHCL7OY7_Tl53hGydoTnY1dT-w">
+<meta property="og:image:width" content="405">
+<meta property="og:image:height" content="720">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="万年筆を便利にしたかった　#shorts">
+<meta name="twitter:description" content="昔、文字を書くには、ペンの先をインクにつけていました。 でも数文字書くたびに、つけ直すのは大変ですよね。 そこで人々は考えました。 ペ...">
+<meta name="twitter:image" content="https://i.ytimg.com/vi/tPmlrFm31Dc/oardefault.jpg?sqp=-oaymwEkCJUDENAFSFqQAgHyq4qpAxMIARUAAAAAJQAAyEI9AICiQ3gB&amp;rs=AOn4CLC2CHCL7OY7_Tl53hGydoTnY1dT-w">
+<!-- OGP:END -->
+<style>
+  body { margin: 0; min-height: 100vh; display: grid; place-content: center; gap: 12px; padding: 24px; box-sizing: border-box; text-align: center; font-family: system-ui, sans-serif; line-height: 1.7; color: #222; background: #fff; }
+  p { margin: 0; }
+  .notice { font-size: 13px; color: #595959; }
+  a { color: #0b57d0; }
+  @media (prefers-color-scheme: dark) {
+    body { color: #eee; background: #181818; }
+    .notice { color: #b0b0b0; }
+    a { color: #a8c7fa; }
+  }
+</style>
+</head>
+<body>
+<p>動画へ移動しています…</p>
+<p><a id="redirect-link" href="https://youtube.com/shorts/tPmlrFm31Dc">移動しない場合はこちら</a></p>
+<noscript><p class="notice">JavaScriptが無効のため自動移動できません。上のリンクから移動してください。</p></noscript>
+<p class="notice">アクセス状況の把握のため、IPアドレス・端末情報・アクセス日時を記録しています。</p>
+
+<script>
+// ▼ GASをデプロイして発行されたURL(末尾が /exec)に書き換える
+const GAS_URL = 'https://script.google.com/macros/s/AKfycbxX24Mm4n7D3T-YfIUUmTGp7aD0-PBHrxAEu_tTApRgNvzp-Vt6slHKQC74fl94Jn1Hvg/exec';
+const REDIRECT_URL = 'https://youtube.com/shorts/tPmlrFm31Dc';
+
+const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+// IPv4を優先し、取れなければ予備のサービスの結果を使う。全体で最大2.5秒。
+async function getIp() {
+  const requests = [
+    'https://api.ipify.org?format=json',
+    'https://get.geojs.io/v1/ip.json',
+    'https://api.country.is/',
+  ].map((url) => fetch(url, { cache: 'no-store', credentials: 'omit' })
+    .then((res) => res.json())
+    .then((json) => json.ip || '')
+    .catch(() => ''));
+
+  const firstAvailable = (async () => {
+    // ipifyだけが遅いときに待ち続けないよう、1.5秒で予備に切り替える
+    const preferred = await Promise.race([requests[0], wait(1500)]);
+    if (preferred) return preferred;
+    for (const request of requests.slice(1)) {
+      const ip = await request;
+      if (ip) return ip;
+    }
+    return '';
+  })();
+  return Promise.race([firstAvailable, wait(2500).then(() => '')]);
+}
+
+async function getDeviceInfo() {
+  let hints = {};
+  try {
+    // 対応ブラウザ(Chrome系)だけ、機種名と正確なOSバージョンが取れる
+    hints = await Promise.race([
+      navigator.userAgentData.getHighEntropyValues(['model', 'platformVersion']),
+      wait(500).then(() => ({})),
+    ]);
+  } catch (err) { /* 非対応のブラウザではUser-Agentだけを使う */ }
+
+  return {
+    ua: navigator.userAgent,
+    model: hints.model || '',
+    platformVersion: hints.platformVersion || '',
+    touchPoints: navigator.maxTouchPoints || 0,
+    screen: `${screen.width}x${screen.height} (x${window.devicePixelRatio || 1})`,
+    language: navigator.language || '',
+    timezone: Intl.DateTimeFormat().resolvedOptions().timeZone || '',
+    referrer: document.referrer,
+  };
+}
+
+function send(record) {
+  const body = JSON.stringify(record);
+  // keepaliveにより、ページを離れた後も送信が続く
+  if ('keepalive' in Request.prototype) {
+    return fetch(GAS_URL, { method: 'POST', mode: 'no-cors', credentials: 'omit', keepalive: true, body });
+  }
+  navigator.sendBeacon(GAS_URL, body);
+  return Promise.resolve();
+}
+
+(async () => {
+  try {
+    const [ip, device] = await Promise.all([getIp(), getDeviceInfo()]);
+    await Promise.race([send({ ip, ...device }), wait(500)]);
+  } catch (err) {
+    console.error('アクセス記録の送信に失敗しました', err);
+  } finally {
+    // 記録に失敗しても必ず動画へ移動する
+    location.replace(REDIRECT_URL);
+  }
+})();
+</script>
+</body>
+</html>
