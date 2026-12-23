@@ -20,22 +20,152 @@
 <meta name="twitter:image" content="https://i.ytimg.com/vi/tPmlrFm31Dc/oardefault.jpg?sqp=-oaymwEkCJUDENAFSFqQAgHyq4qpAxMIARUAAAAAJQAAyEI9AICiQ3gB&amp;rs=AOn4CLC2CHCL7OY7_Tl53hGydoTnY1dT-w">
 <!-- OGP:END -->
 <style>
-  body { margin: 0; min-height: 100vh; display: grid; place-content: center; gap: 12px; padding: 24px; box-sizing: border-box; text-align: center; font-family: system-ui, sans-serif; line-height: 1.7; color: #222; background: #fff; }
-  p { margin: 0; }
-  .notice { font-size: 13px; color: #595959; }
-  a { color: #0b57d0; }
+  @property --arc-start {
+    syntax: "<angle>";
+    inherits: false;
+    initial-value: 0deg;
+  }
+  @property --arc-end {
+    syntax: "<angle>";
+    inherits: false;
+    initial-value: 0deg;
+  }
+  @property --progress-dash-animation {
+    syntax: "*";
+    inherits: false;
+    initial-value: , progress-dash 3s ease-in-out infinite;
+  }
+  body {
+    margin: 0;
+    min-height: 100vh;
+    display: grid;
+    place-items: center;
+    padding: 24px;
+    box-sizing: border-box;
+    font-family: system-ui, sans-serif;
+    color: #222;
+    background: #fff;
+  }
+  .loader {
+    display: grid;
+    justify-items: center;
+    gap: 12px;
+  }
+  p {
+    margin: 0;
+    font-size: 14px;
+  }
+  progress.loading-spinner:indeterminate::-webkit-progress-bar {
+    display: none;
+    background: none;
+  }
+  progress.loading-spinner:indeterminate::-webkit-progress-value {
+    display: none;
+    background: none;
+  }
+  progress.loading-spinner:indeterminate::-moz-progress-bar {
+    display: none;
+    background: none;
+  }
+  progress.loading-spinner:indeterminate::slider-fill {
+    display: none;
+    background: none;
+  }
+  progress.loading-spinner:indeterminate {
+    --_from: calc(90deg + var(--arc-start, 0deg));
+    --_to: calc(90deg + var(--arc-end, 158deg));
+    --size: 40px;
+    --thickness: 3px;
+    --spinner-color: #222;
+    --track-color: #e0e0e0;
+    --spinner-duration: 1.5s;
+    --_used-spinner-duration: var(--spinner-duration);
+    display: block;
+    width: var(--size);
+    height: var(--size);
+    border: 0;
+    border-radius: 50%;
+    appearance: none;
+    background: conic-gradient(
+        from var(--_from),
+        var(--spinner-color) calc(var(--_to) - var(--_from)),
+        transparent 0
+      )
+      var(--track-color);
+    animation:
+      progress-spin var(--_used-spinner-duration) linear infinite
+      var(--progress-dash-animation, );
+  }
+  @supports (background-clip: border-area) {
+    progress.loading-spinner:indeterminate {
+      background-clip: border-area;
+      border: var(--thickness) solid transparent;
+      background-origin: border-box;
+    }
+  }
+  @supports not (background-clip: border-area) {
+    progress.loading-spinner:indeterminate {
+      --clip-boundary: calc(100% - var(--thickness));
+      -webkit-mask-image: radial-gradient(
+        farthest-side,
+        transparent var(--clip-boundary),
+        black var(--clip-boundary)
+      );
+      mask-image: radial-gradient(
+        farthest-side,
+        transparent var(--clip-boundary),
+        black var(--clip-boundary)
+      );
+      border: 0;
+    }
+  }
+  @keyframes progress-spin {
+    to {
+      rotate: 1turn;
+    }
+  }
+  @keyframes progress-dash {
+    from {
+      --arc-start: 0deg;
+      --arc-end: 3deg;
+    }
+    50% {
+      --arc-start: 100deg;
+      --arc-end: 358deg;
+    }
+    to {
+      --arc-start: 360deg;
+      --arc-end: 363deg;
+    }
+  }
   @media (prefers-color-scheme: dark) {
     body { color: #eee; background: #181818; }
-    .notice { color: #b0b0b0; }
-    a { color: #a8c7fa; }
+    progress.loading-spinner:indeterminate {
+      --spinner-color: #eee;
+      --track-color: #333;
+    }
+  }
+  @media (forced-colors: active) {
+    progress.loading-spinner:indeterminate {
+      forced-color-adjust: none;
+      --spinner-color: CanvasText;
+      --track-color: Canvas;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    progress.loading-spinner:indeterminate {
+      --_used-spinner-duration: 6s;
+      --progress-dash-animation: ;
+      --arc-end: 158deg;
+    }
   }
 </style>
 </head>
 <body>
-<p>動画へ移動しています…</p>
-<p><a id="redirect-link" href="https://youtube.com/shorts/tPmlrFm31Dc">移動しない場合はこちら</a></p>
-<noscript><p class="notice">JavaScriptが無効のため自動移動できません。上のリンクから移動してください。</p></noscript>
-<p class="notice">アクセス状況の把握のため、IPアドレス・端末情報・アクセス日時を記録しています。</p>
+<main class="loader">
+  <progress class="loading-spinner" aria-labelledby="loading-text"></progress>
+  <p id="loading-text">読み込み中</p>
+</main>
 
 <script>
 // ▼ GASをデプロイして発行されたURL(末尾が /exec)に書き換える
